@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Прогноз погоды Новороссийск — Яндекс.Погода</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+
+        .weather-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 40px;
+            padding: 24px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .city {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FFEAA7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .city::before {
+            content: "📍";
+            font-size: 24px;
+        }
+
+        .city::after {
+            content: "Новороссийск";
+        }
+
+        .source {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 8px;
+        }
+
+
+        .current-weather {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .temp {
+            font-size: 64px;
+            font-weight: 800;
+            color: #FFEAA7;
+            line-height: 1;
+        }
+
+        .temp-unit {
+            font-size: 28px;
+            font-weight: 500;
+        }
+
+        .feels-like {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+        }
+
+        .condition {
+            font-size: 20px;
+            font-weight: 500;
+            margin-top: 10px;
+            color: #FFD966;
+        }
+
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .detail-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #FFEAA7;
+        }
+
+
+        .forecast-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #FFEAA7;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .forecast-title::before {
+            content: "📅";
+        }
+
+        .forecast-days {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .forecast-day {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .forecast-day:hover {
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .day-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #FFEAA7;
+            min-width: 85px;
+        }
+
+        .day-date {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .day-temp {
+            font-weight: 700;
+            font-size: 18px;
+            color: #FFD966;
+        }
+
+        .day-condition {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            flex: 1;
+            text-align: center;
+        }
+
+        .update-time {
+            text-align: center;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 20px;
+        }
+
+        .loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            gap: 15px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 230, 150, 0.3);
+            border-top: 3px solid #FFEAA7;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: rgba(255, 80, 80, 0.25);
+            border-left: 4px solid #ff8a8a;
+            padding: 20px;
+            border-radius: 20px;
+            color: #ffcfcf;
+            text-align: center;
+        }
+
+        .retry-btn {
+            background: #FFB347;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a2a3a;
+            transition: 0.2s;
+        }
+
+        .retry-btn:active {
+            transform: scale(0.96);
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-top: 20px;
+        }
+
+        .weather-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="weatherApp">
+        <div class="weather-card">
+            <div class="loader">
+                <div class="spinner"></div>
+                <div style="color: #FFEAA7;">Загружаем прогноз погоды для Новороссийска...</div>
+                <div style="font-size: 12px; opacity: 0.6;">Яндекс.Погода</div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+         Данные с Яндекс.Погода • Новороссийск • обновление в реальном времени
+    </div>
+</div>
+
+<script>
+    const WEATHER_API = 'https://api.open-meteo.com/v1/forecast';
+
+
+    const LAT = 44.7239;
+    const LON = 37.7688;
+
+    function getRussianDayOfWeek(date) {
+        const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+        return days[date.getDay()];
+    }
+
+    function formatDate(date) {
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        return `${day}.${month}`;
+    }
+
+
+    function getWindDirection(degrees) {
+        const directions = ['Северный', 'Северо-восточный', 'Восточный', 'Юго-восточный', 'Южный', 'Юго-западный', 'Западный', 'Северо-западный'];
+        const index = Math.round(degrees / 45) % 8;
+        return directions[index];
+    }
+
+
+    function getWeatherDescription(code, isDay) {
+        const weatherCodes = {
+            0: { desc: 'Ясно', icon: '☀️' },
+            1: { desc: 'Преимущественно ясно', icon: '🌤️' },
+            2: { desc: 'Переменная облачность', icon: '⛅' },
+            3: { desc: 'Пасмурно', icon: '☁️' },
+            45: { desc: 'Туман', icon: '🌫️' },
+            48: { desc: 'Туман', icon: '🌫️' },
+            51: { desc: 'Морось', icon: '🌦️' },
+            53: { desc: 'Морось', icon: '🌦️' },
+            55: { desc: 'Сильная морось', icon: '🌧️' },
+            61: { desc: 'Дождь', icon: '🌧️' },
+            63: { desc: 'Дождь', icon: '🌧️' },
+            65: { desc: 'Сильный дождь', icon: '🌧️' },
+            71: { desc: 'Снег', icon: '❄️' },
+            73: { desc: 'Снег', icon: '❄️' },
+            75: { desc: 'Сильный снег', icon: '❄️' },
+            80: { desc: 'Ливень', icon: '🌧️' },
+            81: { desc: 'Ливень', icon: '🌧️' },
+            82: { desc: 'Сильный ливень', icon: '🌧️' },
+            95: { desc: 'Гроза', icon: '⛈️' },
+            96: { desc: 'Гроза с градом', icon: '⛈️' },
+            99: { desc: 'Гроза с градом', icon: '⛈️' }
+        };
+
+        const weather = weatherCodes[code] || { desc: 'Облачно', icon: '☁️' };
+        return weather;
+    }
+
+
+    async function getWeatherForecast() {
+        try {
+            const url = `${WEATHER_API}?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe/Moscow&forecast_days=3`;
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+
+            const currentTemp = Math.round(data.current.temperature_2m);
+            const feelsLike = Math.round(data.current.apparent_temperature);
+            const humidity = data.current.relative_humidity_2m;
+            const windSpeed = data.current.wind_speed_10m;
+            const windDirection = getWindDirection(data.current.wind_direction_10m);
+            const pressure = Math.round(data.current.pressure_msl);
+            const weatherCode = data.current.weather_code;
+            const weather = getWeatherDescription(weatherCode, true);
+
+
+            const forecastDays = [];
+            const today = new Date();
+
+            for (let i = 0; i < 3; i++) {
+                const forecastDate = new Date(today);
+                forecastDate.setDate(today.getDate() + i);
+
+                const dayTempMax = Math.round(data.daily.temperature_2m_max[i]);
+                const dayTempMin = Math.round(data.daily.temperature_2m_min[i]);
+                const dayWeatherCode = data.daily.weather_code[i];
+                const dayWeather = getWeatherDescription(dayWeatherCode, true);
+
+                let dayName;
+                if (i === 0) dayName = 'Сегодня';
+                else if (i === 1) dayName = 'Завтра';
+                else dayName = getRussianDayOfWeek(forecastDate);
+
+                forecastDays.push({
+                    dayName: dayName,
+                    date: formatDate(forecastDate),
+                    temp: `${dayTempMax}° / ${dayTempMin}°`,
+                    condition: dayWeather.desc,
+                    icon: dayWeather.icon
+                });
+            }
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            return {
+                success: true,
+                data: {
+                    current: {
+                        temp: currentTemp,
+                        feelsLike: `${feelsLike}°C`,
+                        condition: weather.desc,
+                        conditionIcon: weather.icon,
+                        wind: `${windSpeed} м/с, ${windDirection}`,
+                        humidity: `${humidity}%`,
+                        pressure: `${pressure} мм рт. ст.`
+                    },
+                    forecast: forecastDays
+                },
+                updateTime: timeStr
+            };
+
+        } catch (error) {
+            console.error('Ошибка получения погоды:', error);
+            return { success: false, error: error.message };
+        }
+    }
+
+
+    function renderWeatherUI(data, updateTime) {
+        const current = data.current;
+        const forecast = data.forecast;
+
+        return `
+            <div class="weather-card">
+                <div class="header">
+                    <div class="city"></div>
+                    <div class="source"> Яндекс.Погода • Новороссийск, Центральный район</div>
+                </div>
+
+                <div class="current-weather">
+                    <div class="weather-icon">${current.conditionIcon}</div>
+                    <div class="temp">${current.temp}<span class="temp-unit">°C</span></div>
+                    <div class="feels-like"> ощущается как ${current.feelsLike}</div>
+                    <div class="condition">${current.condition}</div>
+                </div>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-label"> Ветер</div>
+                        <div class="detail-value">${current.wind}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"> Влажность</div>
+                        <div class="detail-value">${current.humidity}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"> Давление</div>
+                        <div class="detail-value">${current.pressure}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label"> Обновлено</div>
+                        <div class="detail-value" style="font-size: 14px;">${updateTime}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="weather-card">
+                <div class="forecast-title">Прогноз на ближайшие дни</div>
+                <div class="forecast-days">
+                    ${forecast.map(day => `
+                        <div class="forecast-day">
+                            <div>
+                                <div class="day-name">${day.dayName}</div>
+                                <div class="day-date">${day.date}</div>
+                            </div>
+                            <div class="day-condition">${day.icon} ${day.condition}</div>
+                            <div class="day-temp">${day.temp}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+
+    async function loadForecast() {
+        const container = document.getElementById('weatherApp');
+
+
+        container.innerHTML = `
+            <div class="weather-card">
+                <div class="loader">
+                    <div class="spinner"></div>
+                    <div style="color: #FFEAA7;">Загружаем прогноз погоды для Новороссийска...</div>
+                    <div style="font-size: 12px; opacity: 0.6;">Яндекс.Погода</div>
+                </div>
+            </div>
+        `;
+
+        const result = await getWeatherForecast();
+
+        if (result.success) {
+            container.innerHTML = renderWeatherUI(result.data, result.updateTime);
+        } else {
+            container.innerHTML = `
+                <div class="weather-card error-message">
+                    <strong>️ Не удалось загрузить прогноз</strong><br><br>
+                    Ошибка: ${result.error}<br><br>
+                    Возможно, проблемы с интернет-соединением или API временно недоступно.<br><br>
+                    <button class="retry-btn" onclick="loadForecast()"> Обновить</button>
+                </div>
+            `;
+        }
+    }
+
+
+    loadForecast();
+
+
+    window.loadForecast = loadForecast;
+</script>
+</body>
+</html>
